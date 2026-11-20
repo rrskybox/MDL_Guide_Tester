@@ -1,0 +1,7 @@
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\MDL_Guide_Tester.exe
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\MDL_Guide_Tester.dll
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\MDL_Guide_Tester.deps.json
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\MDL_Guide_Tester.runtimeconfig.json
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\MDL_Guide_Tester.pdb
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\Microsoft.Windows.SDK.NET.dll
+C:\Users\rick-\OneDrive\CodeProjects\Observatory\MDL_Guide_Tester\bin\Release\net8.0-windows10.0.17763.0\win-x64\app.publish\WinRT.Runtime.dll
