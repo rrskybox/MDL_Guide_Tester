@@ -1,14 +1,4 @@
 using MaxIm;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Security.Policy;
-using System.Text;
-using Windows.System;
-using static System.Net.WebRequestMethods;
 
 
 namespace MDL_Guide_Tester
@@ -61,95 +51,6 @@ namespace MDL_Guide_Tester
             LogIt("MDL Version " + maximApp.Version + " COM Connection Passed");
         }
 
-        private void CalibrationTestButton_Click(object sender, EventArgs e)
-        {
-            LogIt("\r\n");
-            LogIt("Testing Calibration");
-            //
-            //This routine automates a complete guider calibration in Maxim DL, i.e. guider and AO-X
-            //
-
-            GuiderDuration = (double)ExposureBox.Value; ; //Exposure length in seconds
-            GuiderBinning = GetBinning();
-
-            //Connect Maxim
-            maximCam.LinkEnabled = BoolToSbyte(true);
-            //Set binning
-            maximCam.GuiderBinning = (sbyte)GuiderBinning;
-            short bin = maximCam.GuiderBinning;
-            LogIt("Binning set to: " + bin.ToString());
-
-            //Find Star automatically via guider exposure
-            if (AutoStarCheckBox.Checked)
-                maximCam.GuiderAutoSelectStar = BoolToSbyte(true);
-            else
-            {
-                //Find Star automatically via guider exposure
-                bool guiderStatus = SbyteToBool(maximCam.GuiderExpose(GuiderDuration));
-                if (guiderStatus)
-                    LogIt("Exposure Passed");
-                else
-                {
-                    LogIt("Exposure Failed");
-                    LogIt("Calibration Test Failed");
-                    CalStatusBox.Text = ReadCalibrationStatus();
-                    return;
-                }
-
-                LogIt("Checking Guider Star Position");
-                GuideStarX.Text = maximCam.GuiderXStarPosition.ToString();
-                GuideStarY.Text = maximCam.GuiderYStarPosition.ToString();
-                if (maximCam.GuiderXStarPosition == 0 && maximCam.GuiderYStarPosition == 0)
-                {
-                    LogIt("Guide Star Position Failed");
-                    LogIt("Calibration Test Failed");
-                    CalStatusBox.Text = ReadCalibrationStatus();
-                    return;
-                }
-                else
-                    LogIt("Guide Star Position Passed");
-                CalStatusBox.Text = ReadCalibrationStatus();
-            }
-
-            //Start the guider calibration using the same exposure length
-            bool calResult = SbyteToBool(maximCam.GuiderCalibrate(GuiderDuration));
-            if (DelayCheckBox.Checked)
-            {
-                Thread.Sleep(2000);
-            }
-            int calImmediateState = maximCam.GuiderCalState;
-
-            while (maximCam.GuiderCalState == (int)CalibrationState.Calibrating)
-                Thread.Sleep(1000);
-
-            LogIt("Cal Start Result: " + calResult.ToString());
-            if (calResult)
-                LogIt("Cal start result = true");
-            else
-            {
-                LogIt("Cal start result = false");
-                LogIt("Calibration Test Failed");
-                CalStatusBox.Text = ReadCalibrationStatus();
-                return;
-            }
-
-            //Check to see if guidercalstate was set correctly immediately after starting cal
-            if (calImmediateState != 1)
-                LogIt("Error -- Immediate calstate reading is: " + GetCompletion(calImmediateState));
-            else
-                LogIt("Awaiting on Cal Complete  ");
-
-            //Take another reading and Wait for calibration to complete
-            while (maximCam.GuiderCalState == (int)CalibrationState.Calibrating)
-            {
-                LogIt(".", false);
-                Thread.Sleep(1000);
-            }
-            LogIt("\r\n", false);
-            //Report calibration result upon completion status, either 2 for successful or 3 for unsuccessful
-            LogIt("Cal done with results: " + GetCompletion(maximCam.GuiderCalState) + " at binning " + maximCam.GuiderBinning.ToString());
-            CalStatusBox.Text = ReadCalibrationStatus();
-        }
 
         private void ConnectButton_Click(object sender, EventArgs e)
         {
@@ -203,7 +104,7 @@ namespace MDL_Guide_Tester
                 //Insert wait if wanted
                 CalStatusBox.Text = ReadCalibrationStatus();
             }
-            else
+            else //Disconnect
             {
                 LogIt("Mount Disonnection Test:");
                 //Connect mount (via TSX ASCOM2X Adapter)
@@ -272,8 +173,15 @@ namespace MDL_Guide_Tester
             //Wait a couple of seconds for MDL to get connected
             Thread.Sleep(2000);
             if (AutoStarCheckBox.Checked)
+            {
+                LogIt("Locate: Setting AutoSelectStar On");
                 maximCam.GuiderAutoSelectStar = BoolToSbyte(true);
-
+            }
+            else
+            {
+                LogIt("Locate: Setting AutoSelectStar Off -- using Locate");
+                maximCam.GuiderAutoSelectStar = BoolToSbyte(false);
+            }
             //Clear previous star position
             LogIt("Clearing previous guide star position");
             maximCam.GuiderSetStarPosition(0, 0);
@@ -300,7 +208,7 @@ namespace MDL_Guide_Tester
             }
             if (maximCam.GuiderXStarPosition == 0 && maximCam.GuiderYStarPosition == 0)
             {
-                LogIt("Guide Star Not Located");
+                LogIt("Guide Star Not Located -- 0,0 coordinate result");
                 LogIt("Locate Star Test Failed");
             }
             else
@@ -308,6 +216,117 @@ namespace MDL_Guide_Tester
                 LogIt("Guide Star Located at " + maximCam.GuiderXStarPosition.ToString() + " X / " + maximCam.GuiderYStarPosition.ToString() + " Y");
                 LogIt("Locate Star Test Passed");
             }
+            CalStatusBox.Text = ReadCalibrationStatus();
+        }
+
+        private void CalibrationTestButton_Click(object sender, EventArgs e)
+        {
+            LogIt("\r\n");
+            LogIt("Testing Calibration");
+            //
+            //This routine automates a complete guider calibration in Maxim DL, i.e. guider and AO-X
+            //
+
+            GuiderDuration = (double)ExposureBox.Value; ; //Exposure length in seconds
+            GuiderBinning = GetBinning();
+
+            //Connect Maxim
+            maximCam.LinkEnabled = BoolToSbyte(true);
+            //Set binning
+            maximCam.GuiderBinning = (sbyte)GuiderBinning;
+            short bin = maximCam.GuiderBinning;
+            LogIt("Binning set to: " + bin.ToString());
+
+            //IF AutoStar is checked, then set MDL to find star automatically prior to calibration
+            // otherwise find the star using the "Locate" function
+            if (AutoStarCheckBox.Checked)
+            {
+                LogIt("Calibration: Setting AutoSelectStar On");
+                maximCam.GuiderAutoSelectStar = BoolToSbyte(true);
+            }
+            else
+            {
+                LogIt("Calibration: Setting AutoSelectStar Off -- using Locate results");
+                maximCam.GuiderAutoSelectStar = BoolToSbyte(false);
+                //Find Star automatically via guider exposure
+                //bool guiderStatus = SbyteToBool(maximCam.GuiderExpose(GuiderDuration));
+                //while (SbyteToBool(maximCam.GuiderRunning))
+                //{
+                //    LogIt(".", false);
+                //    Thread.Sleep(1000);
+                //}
+
+                //if (guiderStatus)
+                //    LogIt("Calibration: Locate exposure Passed");
+                //else
+                //{
+                //    LogIt("Calibration: Locate exposure Failed");
+                //    LogIt("Calibration Test Failed");
+                //    CalStatusBox.Text = ReadCalibrationStatus();
+                //    return;
+                //}
+
+                LogIt("Calibration: Checking Guider Star Position");
+                GuideStarX.Text = maximCam.GuiderXStarPosition.ToString();
+                GuideStarY.Text = maximCam.GuiderYStarPosition.ToString();
+                if (maximCam.GuiderXStarPosition == 0 && maximCam.GuiderYStarPosition == 0)
+                {
+                    LogIt("Calibration: Guide Star Position Failed with 0,0 coordinates");
+                    LogIt("Calibration Test Failed");
+                    CalStatusBox.Text = ReadCalibrationStatus();
+                    return;
+                }
+                else
+                    LogIt("Calibration: Guide Star Position Validated");
+                CalStatusBox.Text = ReadCalibrationStatus();
+            }
+
+            bool calResult = false;
+            //Start the guider calibration using the same exposure length
+            try
+            {
+                calResult = SbyteToBool(maximCam.GuiderCalibrate(GuiderDuration));
+            }
+            catch (Exception ex)
+            {
+                LogIt("Calibration: Exception " + ex.Message);
+                return;
+            }
+            if (DelayCheckBox.Checked)
+            {
+                Thread.Sleep(2000);
+            }
+            int calImmediateState = maximCam.GuiderCalState;
+
+            while (maximCam.GuiderCalState == (int)CalibrationState.Calibrating)
+                Thread.Sleep(1000);
+
+            LogIt("Cal Start Result: " + calResult.ToString());
+            if (calResult)
+                LogIt("Cal start result = true");
+            else
+            {
+                LogIt("Cal start result = false");
+                LogIt("Calibration Test Failed");
+                CalStatusBox.Text = ReadCalibrationStatus();
+                return;
+            }
+
+            //Check to see if guidercalstate was set correctly immediately after starting cal
+            if (calImmediateState != 1)
+                LogIt("Error -- Immediate calstate reading is: " + GetCompletion(calImmediateState));
+            else
+                LogIt("Awaiting on Cal Complete  ");
+
+            //Take another reading and Wait for calibration to complete
+            while (maximCam.GuiderCalState == (int)CalibrationState.Calibrating)
+            {
+                LogIt(".", false);
+                Thread.Sleep(1000);
+            }
+            LogIt("\r\n", false);
+            //Report calibration result upon completion status, either 2 for successful or 3 for unsuccessful
+            LogIt("Cal done with results: " + GetCompletion(maximCam.GuiderCalState) + " at binning " + maximCam.GuiderBinning.ToString());
             CalStatusBox.Text = ReadCalibrationStatus();
         }
 
@@ -595,7 +614,7 @@ namespace MDL_Guide_Tester
             LogIt("Main camera exposure done with results: " + maximCam.CameraStatus.ToString());
         }
 
-        private void label6_Click(object sender, EventArgs e)
+        private void FilterLabelBox_Click(object sender, EventArgs e)
         {
             //Read in filter names
             List<string> filterNames = GetFilterNames();
@@ -632,14 +651,23 @@ namespace MDL_Guide_Tester
             }
         }
 
-        private void label9_Click(object sender, EventArgs e)
-        {
-            CalStatusBox.Text = ReadCalibrationStatus();
-        }
-
         private void GuideStatusButton_Click(object sender, EventArgs e)
         {
             ReadCalibrationStatus();
+        }
+
+        private void OnTopCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            this.TopMost = OnTopCheckBox.Checked;
+        }
+
+        private void CloseButton_Click(object sender, EventArgs e)
+        {
+            ConnectButton_Click(sender, e);
+            maximApp = null;
+            maximCam = null;
+            Dispose();
+            Close();
         }
 
         public static string SelfVersion

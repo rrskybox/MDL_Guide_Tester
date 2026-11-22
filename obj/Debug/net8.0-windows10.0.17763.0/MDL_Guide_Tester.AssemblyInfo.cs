@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MDL_Guide_Tester")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.4.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+505495b89125e335748d6631da5412699f69fda7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b0d84e8af047c56eb3d9a5c8260037de0c63789e")]
 [assembly: System.Reflection.AssemblyProductAttribute("MDL_Guide_Tester")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MDL_Guide_Tester")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.4.0")]

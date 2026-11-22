@@ -55,15 +55,16 @@
             DeltaXBox = new NumericUpDown();
             label5 = new Label();
             DeltaYBox = new NumericUpDown();
-            label6 = new Label();
+            FilterLabelBox = new Label();
             GuideStarX = new Label();
             GuideStarY = new Label();
             label7 = new Label();
             label8 = new Label();
             groupBox3 = new GroupBox();
-            label9 = new Label();
             CalStatusBox = new TextBox();
             GuideStatusButton = new Button();
+            OnTopCheckBox = new CheckBox();
+            CloseButton = new Button();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)ExposureBox).BeginInit();
             ((System.ComponentModel.ISupportInitialize)MainCameraExposureBox).BeginInit();
@@ -341,15 +342,16 @@
             DeltaYBox.TextAlign = HorizontalAlignment.Center;
             DeltaYBox.Value = new decimal(new int[] { 10, 0, 0, 0 });
             // 
-            // label6
+            // FilterLabelBox
             // 
-            label6.AutoSize = true;
-            label6.Location = new Point(157, 17);
-            label6.Name = "label6";
-            label6.Size = new Size(33, 15);
-            label6.TabIndex = 26;
-            label6.Text = "Filter";
-            label6.Click += label6_Click;
+            FilterLabelBox.AutoSize = true;
+            FilterLabelBox.BorderStyle = BorderStyle.FixedSingle;
+            FilterLabelBox.Location = new Point(155, 19);
+            FilterLabelBox.Name = "FilterLabelBox";
+            FilterLabelBox.Size = new Size(35, 17);
+            FilterLabelBox.TabIndex = 26;
+            FilterLabelBox.Text = "Filter";
+            FilterLabelBox.Click += FilterLabelBox_Click;
             // 
             // GuideStarX
             // 
@@ -396,7 +398,7 @@
             groupBox3.Controls.Add(MainCameraExposureBox);
             groupBox3.Controls.Add(label2);
             groupBox3.Controls.Add(MainCameraBinningBox);
-            groupBox3.Controls.Add(label6);
+            groupBox3.Controls.Add(FilterLabelBox);
             groupBox3.Controls.Add(label3);
             groupBox3.Controls.Add(MainCameraExposureButton);
             groupBox3.Location = new Point(12, 188);
@@ -405,16 +407,6 @@
             groupBox3.TabIndex = 0;
             groupBox3.TabStop = false;
             groupBox3.Text = "Main Camera";
-            // 
-            // label9
-            // 
-            label9.AutoSize = true;
-            label9.Location = new Point(274, 74);
-            label9.Name = "label9";
-            label9.Size = new Size(39, 15);
-            label9.TabIndex = 31;
-            label9.Text = "Status";
-            label9.Click += label9_Click;
             // 
             // CalStatusBox
             // 
@@ -433,14 +425,38 @@
             GuideStatusButton.UseVisualStyleBackColor = true;
             GuideStatusButton.Click += GuideStatusButton_Click;
             // 
+            // OnTopCheckBox
+            // 
+            OnTopCheckBox.AutoSize = true;
+            OnTopCheckBox.CheckAlign = ContentAlignment.MiddleRight;
+            OnTopCheckBox.Location = new Point(311, 303);
+            OnTopCheckBox.Name = "OnTopCheckBox";
+            OnTopCheckBox.Size = new Size(65, 19);
+            OnTopCheckBox.TabIndex = 34;
+            OnTopCheckBox.Text = "On Top";
+            OnTopCheckBox.TextAlign = ContentAlignment.BottomCenter;
+            OnTopCheckBox.UseVisualStyleBackColor = true;
+            OnTopCheckBox.CheckedChanged += OnTopCheckBox_CheckedChanged;
+            // 
+            // CloseButton
+            // 
+            CloseButton.Location = new Point(385, 300);
+            CloseButton.Name = "CloseButton";
+            CloseButton.Size = new Size(109, 23);
+            CloseButton.TabIndex = 35;
+            CloseButton.Text = "Close";
+            CloseButton.UseVisualStyleBackColor = true;
+            CloseButton.Click += CloseButton_Click;
+            // 
             // MDLGuiderTestForm1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(520, 598);
+            Controls.Add(CloseButton);
+            Controls.Add(OnTopCheckBox);
             Controls.Add(GuideStatusButton);
             Controls.Add(CalStatusBox);
-            Controls.Add(label9);
             Controls.Add(label8);
             Controls.Add(label7);
             Controls.Add(GuideStarY);
@@ -506,14 +522,15 @@
         private NumericUpDown DeltaXBox;
         private Label label5;
         private NumericUpDown DeltaYBox;
-        private Label label6;
+        private Label FilterLabelBox;
         private Label GuideStarX;
         private Label GuideStarY;
         private Label label7;
         private Label label8;
         private GroupBox groupBox3;
-        private Label label9;
         private TextBox CalStatusBox;
         private Button GuideStatusButton;
+        private CheckBox OnTopCheckBox;
+        private Button CloseButton;
     }
 }
